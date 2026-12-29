@@ -1,0 +1,8 @@
+# Tested with Python 3.12
+boto3==1.44.19
+strands-agents==1.69.0
+duckdb==2.0.1
+aws-cdk-lib==2.255.0
+cdk-nag==2.38.2
+constructs==10.8.1
+pytest==9.2.0

@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+cdk.out/
+.setup-state.json
+edu_context/docs/other/
+edu_context/docs/corpus/
+results/my-*.jsonl
+.ash/
+.DS_Store

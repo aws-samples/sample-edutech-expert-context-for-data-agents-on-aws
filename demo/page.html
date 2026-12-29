@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数据都在，AI 为什么还会答错？</title>
+<style>
+:root{color-scheme:light;--bg:#fbfaf7;--ink:#1b1a17;--sub:#5d5a52;--line:#dfdbd1;--note:#ffe9a3;--noteline:#d9a400;--bad:#b3341f;--badbg:#fbe6e1;--ok:#17693a;--okbg:#e2f2e7;--go:#1f4e8c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:21px/1.6 system-ui,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+main{max-width:1120px;margin:0 auto;padding:34px 32px 96px}section{display:none}section.on{display:block}
+h1{font-size:40px;line-height:1.3;margin:0 0 6px}h2{font-size:23px;margin:0 0 8px}p{margin:0 0 12px}.lead{color:var(--sub);margin-bottom:22px}.s{font-size:17px;color:var(--sub)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 22px}.box.bad{background:var(--badbg);border-color:#efc3b9}.box.ok{background:var(--okbg);border-color:#b5dbc2}
+.note{background:var(--note);border-left:6px solid var(--noteline);padding:14px 20px;border-radius:3px 10px 10px 3px}.note b{display:block;font-size:17px}
+.bad b.n,.ok b.n,b.n{font-size:44px;line-height:1.2;display:block}.r{color:var(--bad)}.g{color:var(--ok)}
+.campus{display:grid;grid-template-columns:64px repeat(10,1fr);gap:8px;align-items:center;margin-bottom:8px}
+.c{height:58px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:13.5px;line-height:1.4;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--sub);transition:background .5s,color .5s,border-color .5s}
+.st1 .c.chg{background:var(--bad);border-color:var(--bad);color:#fff}.st2 .c.same{background:var(--note);border-color:var(--noteline);color:var(--ink)}
+.line{display:flex;gap:28px;align-items:center;margin-top:16px}.line .big{font-size:54px;font-weight:700;line-height:1.1;white-space:nowrap}.hide{visibility:hidden}.st2 .hide{visibility:visible}.pre{display:none}.st1:not(.st2) .pre{display:block}.st1 .pre0{display:none}.late{opacity:0}.st1 .late{opacity:1}.post{display:none}.st2 .post{display:block}
+.flow>div{padding:10px 0 10px;border-bottom:1px solid rgba(0,0,0,.12)}.flow>div:last-child{border:0}.flow .s{display:block}
+.pile{height:150px;position:relative;overflow:hidden;margin:8px 0 14px}.pile i{position:absolute;width:62px;height:80px;background:#fff;border:1px solid #cbc6ba;border-radius:4px}.pile i.x{background:var(--note);border-color:var(--noteline)}
+.desk{height:150px;margin:8px 0 14px;display:flex;align-items:center}.desk .t{border:1px solid #cbc6ba;background:#fff;border-radius:8px;padding:12px 18px;font-size:18px}.desk .note{margin-left:-10px;transform:rotate(-1.5deg);font-size:17px;max-width:270px}
+.dots{display:grid;grid-template-columns:repeat(15,1fr);gap:7px;max-width:470px;margin:6px 0 4px}.dots i{height:22px;border-radius:5px;border:1.5px solid #bdb7a9}.dots i.y{background:var(--ok);border-color:var(--ok)}
+.map{overflow-x:auto}.map svg{display:block;width:100%;min-width:760px;height:auto;font-size:20px}.map text{fill:var(--ink)}.map .sm{font-size:16px;fill:var(--sub)}.map .num{font-size:30px;font-weight:700}
+.map rect{fill:#fff;stroke:#cbc6ba;stroke-width:1.5}.map .tn rect{fill:var(--note);stroke:var(--noteline);stroke-width:2}.map .rel{stroke:#cbc6ba;stroke-width:2}.map path{fill:none;stroke-width:4;stroke-linecap:round}
+.wrong path{stroke:var(--bad)}.wrong .num{fill:var(--bad)}.link{stroke:var(--noteline)}.new path{stroke:var(--ok);stroke-dasharray:1;stroke-dashoffset:1}.new .num{fill:var(--ok)}.new .ans{opacity:0}.wrong,.tn,.q2{transition:opacity .5s}
+.tn{opacity:0;transform:translateY(-46px)}.st1 .tn{opacity:1;transform:none;transition:opacity .4s,transform .8s cubic-bezier(.3,1.4,.6,1)}.link{opacity:0}.st1 .link{opacity:1;transition:opacity .4s .7s}
+.st2 .wrong{opacity:0}.q2{opacity:0}.st3 .q2{opacity:1}
+.st2 .a1 path,.st3 .a2 path{stroke-dashoffset:0;transition:stroke-dashoffset .6s linear}.st2 .a1 .p2,.st3 .a2 .p2{transition-delay:.6s}.st2 .a1 .p3,.st3 .a2 .p3{transition-delay:1.2s}.st2 .a1 .ans,.st3 .a2 .ans{opacity:1;transition:opacity .4s 1.8s}.st3 .a1 path{opacity:.25}
+.k{display:none;margin:4px 0 12px;font-size:23px}.st0 .k0,.st1:not(.st2) .k1,.st2:not(.st3) .k2,.st3 .k3{display:block}
+.same3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}.same3 div{border:1px solid var(--line);border-radius:10px;padding:8px 16px;background:#fff}.st1 .same3 .add{background:var(--note);border-color:var(--noteline)}.same3 .z1{display:none}.st1 .same3 .z1{display:inline}.st1 .same3 .z0{display:none}
+.why .box{display:flex;flex-direction:column;padding:16px 20px}.why .box p{margin:0 0 10px}.why .box .q{min-height:5em}.why .dots{margin-top:auto}.why .dots i{height:15px}.why .dots{gap:4px}
+.pick b.n{font-size:36px;margin:4px 0 8px}.st1 .pick{display:none}.open{display:none;grid-template-columns:1fr .85fr 1fr;gap:18px}.st1 .open{display:grid}.open b.n{font-size:33px}.open .says,.open .ok,.late3{opacity:0;transition:opacity .5s}.st2 .says,.st3 .open .ok,.st3 .late3{opacity:1}.says{display:flex;flex-direction:column;gap:12px;justify-content:center}.says .note{font-size:18.5px;padding:10px 16px}
+.act{font-size:16px;font-weight:700;color:var(--go);margin:0 0 2px}main{padding-top:22px!important}
+.two>*,.rec>*{min-width:0}.rec{display:grid;grid-template-columns:1.7fr 190px 1fr;align-items:center}.rec dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:0;font-size:16.5px;line-height:1.5}.rec dt{color:var(--sub);font-family:ui-monospace,monospace;font-size:15px}.rec dd{margin:0;overflow-wrap:anywhere}.arrow{text-align:center;font-size:16px}.arrow i{display:block;height:3px;background:var(--noteline);margin:6px 4px;position:relative}.arrow i:after{content:"";position:absolute;right:-3px;top:-6px;border:7.5px solid transparent;border-left:11px solid var(--noteline);border-right:0}
+table{border-collapse:collapse;width:100%;font-size:16.5px;line-height:1.5;margin-top:12px}td code{overflow-wrap:anywhere}th,td{text-align:left;padding:3px 10px;border-bottom:1px solid var(--line)}th{color:var(--sub);font-size:15px}code,pre{font-family:ui-monospace,Consolas,monospace}code{font-size:.92em}pre{font-size:17px;line-height:1.6;margin:0 0 8px;overflow-x:auto}mark{background:var(--note);color:inherit;padding:3px 6px;margin-left:-6px;border-radius:4px}
+@media(max-width:820px){.open{grid-template-columns:1fr}.rec{grid-template-columns:1fr;gap:12px}}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;gap:16px;align-items:center;justify-content:center;padding:11px}
+button{font:inherit;font-size:19px;padding:7px 24px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}button.go{background:var(--go);color:#fff;border-color:var(--go)}button:disabled{opacity:.35;cursor:default}button:focus-visible,summary:focus-visible{outline:3px solid #8db4e6;outline-offset:2px}
+summary{cursor:pointer}ul{margin:6px 0 0;padding-left:1.1em}.fill{font-size:25px;line-height:1.9}.fill u{text-decoration-color:var(--noteline);text-decoration-thickness:3px;text-underline-offset:6px}
+@media(max-width:820px){.two,.three{grid-template-columns:1fr}h1{font-size:31px}.campus{grid-template-columns:repeat(5,1fr)}.campus b{grid-column:1/-1}.line{flex-wrap:wrap}main{padding:24px 18px 96px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main id="m"></main>
+<nav><button id="b">上一步</button><span id="p" class="s" style="min-width:9em;text-align:center"></span><button id="f" class="go"></button></nav>
+<script>
+// Recorded answers are model output, so every string is escaped before it becomes part of the page.
+const safe=v=>typeof v==="string"?v.replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`):Array.isArray(v)?v.map(safe):v&&typeof v==="object"?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,safe(x)])):v;
+const D=safe(/*DATA*/null);
+const ok=t=>t.filter(x=>x.ok).length, all=D.campuses.flatMap(c=>c.classes), changed=all.filter(c=>c.start!==c.end).length, real=all.filter(c=>c.real).length;
+const pick=(t,k)=>(t.find(x=>x.ok===k)||t[0]).value, times=t=>ok(t)===t.length?`问 ${t.length} 次，都答对`:ok(t)?`问 ${t.length} 次，答对 ${ok(t)} 次`:`问 ${t.length} 次，都答错`;
+const abs=x=>Math.abs(x).toFixed(1), he=D.facts["61"];
+const ASK={P07:["教务老师问","有几个班整学期没换过老师？"," 个班"],P03:["续费老师问","有几个班的续费率达到 60%？"," 个班"],P10:["教研老师问","用新讲义的直播班，分数单元的正确率是多少？",""]};
+const SHORT={"何老师":"换的是编号，不是人","徐老师":"买了联报的家长已经续了，系统没算进去","林老师":"新讲义只有部分班在用","沈老师":"平台上的第 1 讲是开学测，后面都顺延一讲","蒋老师":"双师班录的是订正后的答案，正确率偏高"};
+const FIELD={zj_gh_js:"期末的老师编号",bx:"班型",rs_xb:"续报订单人数",js_xh:"第几讲",dd_cs:"答对次数"};
+const sql=t=>t.replace(/(?<!DISTINCT) (FROM|WHERE|AND) /g,"\n$1 ").split("\n").map(l=>l.includes("NOT IN")?`<mark>${l}</mark>`:l).join("\n");
+const dots=([a,b])=>`<div class="dots" role="img" aria-label="${b} 次里答对 ${a} 次">${Array.from({length:b},(_,i)=>`<i class="${i<a?"y":""}"></i>`).join("")}</div>`;
+const pile=Array.from({length:26},(_,i)=>`<i class="${i===11?"x":""}" style="left:${(i*37)%410}px;top:${(i*23)%62}px;transform:rotate(${(i*29)%36-18}deg)"></i>`).join("");
+const S=[
+{act:"问题",steps:["只看表格，AI 怎么说","听老师说几句","加上老师的话再算"],html:`<h1>续费率下降了，预算只够做一件事。先做哪件？</h1>
+<p class="lead k k0">三年级数学，秋季 ${all.length} 个班。校长手里有两个方案：</p><p class="lead k k1">AI 查了表：换过老师的班续费率更低。看起来，该花钱留住老师。</p><p class="lead k k2">可是，三位老师知道一些表格里没有的事。</p><p class="lead k k3"><b style="color:var(--ink)">同一份数据，得出两个不同的决定。</b>差别只在有没有老师的话。</p>
+<div class="two pick"><div class="box"><span class="s">方案一</span><b class="n">花钱留住老师</b><p>担心是换老师让家长不续费。</p></div><div class="box"><span class="s">方案二</span><b class="n">先检查新讲义</b><p>担心是新讲义不好用。</p></div></div>
+<div class="open"><div class="box bad flow"><h2>只看表格</h2><div><span class="s">换过老师的班有</span><b>${changed} 个</b></div><div><span class="s">续费率比其他班</span><b>低 ${abs(D.switchNaive)} 个百分点</b><span class="s">问 AI ${D.gap.G.length} 次，${D.gap.G.filter(x=>x.value.startsWith(D.switchNaive.toFixed(1))).length} 次都这样答</span></div><div><span class="s">于是决定</span><b class="n r">花钱留住老师</b></div></div>
+<div class="says">${["何老师","徐老师","林老师"].map(w=>`<div class="note"><b>${w}说</b>${SHORT[w]}</div>`).join("")}</div>
+<div class="box ok flow"><h2>加上老师的话</h2><div><span class="s">换过老师的班只有 ${real} 个，续费率比其他班</span><b>反而高 ${abs(D.switchTrue)} 个百分点</b></div><div><span class="s">同是标准班，用新讲义的比用旧讲义的</span><b>低 ${abs(D.handoutGap)} 个百分点</b></div><div><span class="s">于是决定</span><b class="n g">先检查新讲义</b></div></div></div>
+<p class="s late3" style="margin-top:14px">右边是正确结果。这两道题较难，加上老师的话后各问 AI 3 次，分别只答对 ${ok(D.gap.GR)} 次和 ${ok(D.handout)} 次，做这种决定前还要有人核对。AI 回答的是数字，决定是我们按数字推出来的。续费率低不等于讲义有错，所以是“先检查”。</p>`},
+{act:"错在哪里",steps:["看 AI 怎么数","听何老师说一句"],html:`<h1>错在哪？先看一个数：有几个班换过老师</h1><p class="lead">三年级数学，每格是一个班：上面是开学时的老师编号（工号），下面是期末的。<b class="r late">编号变了，标成红色。</b></p>
+${D.campuses.map(c=>`<div class="campus"><b>${c.name}</b>${c.classes.map(k=>`<div class="c ${k.start!==k.end?"chg":""} ${k.start!==k.end&&!k.real?"same":""}"><span>${k.start}</span><span>${k.end}</span></div>`).join("")}</div>`).join("")}
+<div class="line"><p class="pre0" style="font-size:25px;margin:10px 0">同一张表，怎么会数出 ${changed} 和 ${real} 两个答案？请大家先自己看看编号。</p><div class="big"><span class="pre r">${changed} 个班</span><span class="post g">${real} 个班</span></div><div class="pre"><p style="margin:0"><b>AI 把编号变了的班，都算成换了老师。</b>${D.count.G.length} 次里有 ${D.count.G.filter(x=>x.value.startsWith(changed)).length} 次答 ${changed}。</p></div><div class="post note"><b>${he.who}说</b>${he.text}</div></div>`},
+{act:"context 是什么",html:`<h1>为什么会错？表格记下了“变了”，没记下“为什么变”</h1><p class="lead">AI 看得到所有数字，却没留意数字背后发生过什么。</p>
+<div class="two"><div class="box"><h2>表格里有的</h2><p>东城、南湖的老师编号全变了。</p><p class="s">AI 看得到。</p></div><div class="note"><h2>老师知道的</h2><p>两个校区合并了人事系统，编号重发，人没有动。</p><p class="s">AI 没用上这件事，就会数错。</p></div></div>
+<p style="font-size:27px;margin-top:34px">这种“数字背后的事”，就叫 <b>context（背景）</b>。<br>学校里最懂背景的人，是老师。</p>`},
+{act:"context 是什么",html:`<h1>写进文档还不够，要贴在数字旁边</h1><p class="lead">何老师这句话，其实早就写在一份教师反馈里，也交给了 AI。</p>
+<div class="two"><div class="box"><h2>放在 ${D.documents.toLocaleString()} 份文档里</h2><div class="pile" aria-hidden="true">${pile}</div><p>AI 不知道有这回事，也就想不到去找。</p><b class="r">✗ ${times(D.count.G)}</b></div>
+<div class="box"><h2>贴在“老师编号”旁边</h2><div class="desk"><div class="t">期末的<br><b>老师编号</b></div><div class="note">换的是编号，不是人。<br><span class="s">——${he.who}</span></div></div><p>AI 查这个数字时，更容易看到这句话，也知道是谁说的。</p><b class="g">✓ ${times(D.count.GR)}</b></div></div>
+<p style="margin-top:20px"><b>AWS Context 做的就是这件事：</b>把老师的话和它解释的数字连在一起。</p>`},
+{act:"为什么能提升",steps:["存入何老师的话","再问一次","换一个问题"],html:`<h1>老师的话存进 context，改变了什么？</h1>
+<p class="k k0">现在：AI 找到“老师编号”，看到编号变了，就当成换了人。3 次里错了 ${D.count.G.length-ok(D.count.G)} 次。</p><p class="k k1">何老师的话存了进来，和它解释的“老师编号”<b>连在一起</b>。</p><p class="k k2">再问一次：AI 查到老师编号，<b>顺着连线看到何老师的话</b>，就能答对。${D.count.GR.length} 次里答对 ${ok(D.count.GR)} 次。</p><p class="k k3">换一个问题，只要用到老师编号，也能看到这句话。<b>何老师不用再说第二遍。</b></p>
+<div class="map"><svg viewBox="0 0 1060 380" role="img" aria-label="问题先找到老师编号，再顺着连线看到何老师的话，最后得到正确答案">
+<path class="rel" d="M450 240L420 310M530 240L560 310"/><g><rect x="365" y="310" width="110" height="46" rx="23"/><text x="420" y="340" text-anchor="middle">班级</text><rect x="505" y="310" width="110" height="46" rx="23"/><text x="560" y="340" text-anchor="middle">校区</text></g>
+<g class="wrong"><path d="M250 65L380 185"/><path d="M600 185L820 75"/><rect x="820" y="22" width="238" height="88" rx="12"/><text x="840" y="50" class="sm">AI 回答</text><text x="840" y="92" class="num">✗ ${changed} 个班</text></g>
+<path class="link" d="M490 112L490 160"/><text class="link sm" x="502" y="143" style="stroke:none">解释</text>
+<g class="new a1"><path class="p1" pathLength="1" d="M250 65L380 185"/><path class="p2" pathLength="1" d="M490 160L490 112"/><path class="p3" pathLength="1" d="M700 62L820 66"/><g class="ans"><rect x="820" y="22" width="238" height="88" rx="12"/><text x="840" y="50" class="sm">AI 回答</text><text x="840" y="92" class="num">✓ ${pick(D.count.GR,true)} 个班</text></g></g>
+<g class="new a2"><path class="p1" pathLength="1" d="M250 305L380 215"/><path class="p2" pathLength="1" d="M490 160L490 112"/><path class="p3" pathLength="1" d="M700 90L820 290"/><g class="ans"><rect x="820" y="262" width="238" height="88" rx="12"/><text x="840" y="290" class="sm">AI 回答</text><text x="840" y="332" class="num">✓ ${pick(D.cards[0].after,true)} 个班</text></g></g>
+<g><rect x="2" y="22" width="248" height="88" rx="12"/><text x="20" y="58">这学期，有几个班</text><text x="20" y="88">换过老师？</text></g>
+<g class="q2"><rect x="2" y="262" width="248" height="88" rx="12"/><text x="20" y="298">有几个班整学期</text><text x="20" y="328">没换过老师？</text></g>
+<g><rect x="380" y="160" width="220" height="80" rx="12"/><text x="490" y="193" text-anchor="middle" class="sm">表格里的数字</text><text x="490" y="222" text-anchor="middle" font-weight="700">老师编号</text></g>
+<g class="tn"><rect x="340" y="12" width="360" height="100" rx="8"/><text x="360" y="42" class="sm">${he.who}说</text><text x="360" y="72" font-weight="700">换的是编号，不是人</text><text x="360" y="99" class="sm">只适用于东城、南湖</text></g></svg></div>
+<div class="same3"><div>表格：<b>没变</b></div><div>AI 模型：<b>没变</b></div><div class="add">context：<b class="z0">还没有老师的话</b><b class="z1">多了老师的话</b></div></div>`},
+{act:"为什么能提升",html:`<h1>为什么是 context，不是 NL2SQL 或图谱？</h1><p class="lead">关键看一件事：老师纠正之后，这句话<b>存在哪里，下次 AI 看不看得到</b>。</p>
+<div class="three why"><div class="box"><h2>NL2SQL</h2><p class="s">AI 把问题变成查询，去查表格</p><p class="q"><b>只管查，不管记。</b>老师纠正了，没有地方存。下次再问，还是照表格数。</p>${dots(D.why.S0)}<span>${D.why.S0[1]} 次答对 <b class="r">${D.why.S0[0]} 次</b></span></div>
+<div class="box"><h2>图谱（Graph）</h2><p class="s">记录谁和谁有关系</p><p class="q"><b>记下了关系，没记下原因。</b>它知道“班级有老师”，不知道“编号变了，人没变”。</p>${dots(D.why.S1)}<span>${D.why.S1[1]} 次答对 <b class="r">${D.why.S1[0]} 次</b></span></div>
+<div class="box ok"><h2>Context</h2><p class="s">关系，加上老师的话</p><p class="q"><b>记下原因，也记下谁说的。</b>话连着它解释的数字，AI 查这个数字时更容易看到。</p>${dots(D.why.GR)}<span>${D.why.GR[1]} 次答对 <b class="g">${D.why.GR[0]} 次</b></span></div></div>
+<p style="margin:16px 0 6px"><b>但 context 只是存放的位置，内容要靠老师。</b>同样用 AWS Context，老师的话没连上之前，只答对 ${D.why.G[0]} 次。</p>
+<p class="s" style="margin:0">同样 10 道题，每题问 3 次。前两组没有老师的话；图谱组用的是手写的关系说明，没有搭图数据库。图谱也能自己加上“原因”和“谁说的”，再让 AI 查得到，那就是自己搭一套 context。</p>`},
+{act:"技术说明",html:`<h1>老师的话，在 context 里怎么存？</h1><p class="lead">起作用的是老师说的<b>口径和实情</b>。它存成一个节点，再用一条连线<b>贴到它解释的字段上</b>。</p>
+<div class="rec"><div class="note"><h2>节点：老师的口径或实情</h2><dl><dt>nodeType</dt><dd>EXPERT_NOTE</dd><dt>expertNoteId</dt><dd>61</dd><dt>summary</dt><dd>${he.text}</dd><dt>source</dt><dd>${he.source}</dd></dl></div>
+<div class="arrow"><b>EXPLAINS_FIELD</b><i></i><span class="s">连线：解释这个字段</span></div>
+<div class="box"><h2>节点：表格字段</h2><dl><dt>类型</dt><dd>glueColumn</dd><dt>表</dt><dd>${he.table}</dd><dt>字段</dt><dd>${he.field}<br>期末的老师编号</dd></dl></div></div>
+<table><thead><tr><th>谁说的</th><th>说了什么（简写）</th><th>连到哪个字段</th></tr></thead><tbody>${Object.values(D.facts).map(f=>`<tr><td>${f.who}</td><td>${SHORT[f.who]}</td><td><code>${f.table}.${f.field}</code> ${FIELD[f.field]}</td></tr>`).join("")}</tbody></table>
+<p class="s" style="margin:12px 0 0">写入用 <code>CreateChangeSet</code>（类型名省略了前缀），表里的数据没有改动。<br>普通知识图谱也能这样存，关键是有没有存下这句话。数据字典、检索指令也能放口径，这里没有用到。</p>`},
+{act:"技术说明",html:`<h1>为什么存进去，AI 就能答对？</h1><p class="lead">context 没有替 AI 算数。AI 还是自己写 SQL 查表，只是<b>多知道了一个条件</b>。</p>
+<div class="two"><div class="box"><h2>没看到何老师的话</h2><pre>${sql(D.sql.G.text)}</pre><b class="r">✗ 结果 ${D.sql.G.value}</b></div><div class="box"><h2>看到何老师的话</h2><pre>${sql(D.sql.GR.text)}</pre><b class="g">✓ 结果 ${D.sql.GR.value}</b></div></div>
+<div class="two" style="margin-top:18px"><div><h2>第一步：连线让 AI 更常看到</h2><p style="margin:0">两轮测试，前后各问 ${D.seen.before[1]} 次。<br>看到所需说明的次数：<b class="r">${D.seen.before[0]}</b> → <b class="g">${D.seen.after[0]}</b></p></div>
+<div><h2>第二步：看到了，SQL 多半能写对</h2><p style="margin:0">看到的 ${D.seen.yes[1]} 次，答对 <b class="g">${D.seen.yes[0]} 次</b>。<br>没看到的 ${D.seen.no[1]} 次，答对 <b class="r">${D.seen.no[0]} 次</b>。</p></div></div>
+<p class="s" style="margin:16px 0 0">SQL 是录下来的真实查询，只调整了换行。“看到”指 AI 查资料时，返回内容里有那条说明的来源文件。我们没有记录它在图里走的每一步。</p>`},
+{act:"带来的价值",html:`<h1>老师说一次，各部门都能用</h1><p class="lead">几位老师各说一句，只记录一次。之后不同部门问不同的问题，AI 都用得上。</p>
+<div class="three">${D.cards.map(c=>`<div class="box"><div class="note" style="font-size:18px;padding:10px 14px;margin-bottom:14px;min-height:${c.notes.length>1?0:122}px">${c.notes.map(n=>`<b>${n.who}说</b>${SHORT[n.who]}`).join("")}</div><span class="s">${ASK[c.id][0]}</span><p style="min-height:3.2em"><b>${ASK[c.id][1]}</b></p><p class="r" style="margin:0">✗ 原来答 ${pick(c.before,false)}${ASK[c.id][2]}</p><p class="s">${times(c.before)}</p><p class="g" style="margin:0;font-size:25px"><b>✓ 现在答 ${pick(c.after,true)}${ASK[c.id][2]}</b></p><p class="s" style="margin:0">${times(c.after)}</p></div>`).join("")}</div>`},
+{act:"带来的价值",html:`<h1>老师不用标数据，只要说出那一句</h1><p class="lead">换 10 道三个部门会问的题，都需要背景才能答对。每题问 AI 3 次，一共 ${D.after[1]} 次。</p>
+<div class="two"><div class="box"><p style="margin:0">只给 AI 表格和文档：答对 <b class="r">${D.before[0]} 次</b></p>${dots(D.before)}<p style="margin:16px 0 0">再把 5 位老师的话贴到数字旁边：答对 <b class="g">${D.after[0]} 次</b></p>${dots(D.after)}</div>
+<div class="note"><h2>您也有这样一句话吗？</h2><p class="fill">表上看，是 <u>　　　　　　</u>。<br>其实，是 <u>　　　　　　</u>。<br>因为 <u>　　　　　　　　</u>。</p><p class="s" style="margin:0">例：表上看，双师班正确率最高。其实不能比。因为助教录的是订正后的答案。</p></div></div>
+<details style="margin-top:18px"><summary class="s">这些结果能说明什么，不能说明什么</summary><ul class="s"><li>学校、数据和老师的话都是模拟的。AI 的回答是真实运行后录下来的。</li><li>这是第二轮。第一轮是 ${D.first[0][1]} 次里从答对 ${D.first[0][0]} 次到 ${D.first[1][0]} 次，但因为一组参考测试没达标，按事先的规则不算数。</li><li>表格很少时，把这些话直接写进表格的说明里也行，我们测到 ${D.beside[1]} 次全对。表格很多时哪种办法更好，还没有测。</li></ul></details>`}];
+const $=x=>document.getElementById(x);$("m").append(...new DOMParser().parseFromString(S.map(s=>`<section><p class="act">${s.act}</p>${s.html}</section>`).join(""),"text/html").body.children);
+const secs=[...document.querySelectorAll("section")];let i=Math.min(S.length-1,Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
+const at=S.map(()=>0),left=()=>(S[i].steps||[]).length-at[i];
+function show(){secs.forEach((e,k)=>{e.classList.toggle("on",k===i);for(let n=0;n<4;n++)e.classList.toggle("st"+n,n?at[k]>=n:!at[k])});$("p").textContent=`${i+1} / ${S.length} · 模拟数据`;$("b").disabled=!i&&!at[0];$("f").disabled=i===S.length-1;$("f").textContent=left()?S[i].steps[at[i]]:"下一步";history.replaceState(null,"","#"+(i+1))}
+function go(d){if(d>0&&left())at[i]++;else if(d<0&&at[i])at[i]--;else{i=Math.min(S.length-1,Math.max(0,i+d));scrollTo(0,0)}show()}
+$("b").onclick=()=>go(-1);$("f").onclick=()=>go(1);addEventListener("keydown",e=>{if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1)});show();
+</script></body></html>

@@ -1,0 +1,34 @@
+@prefix sf:   <https://example.edu/ontology/learning#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# Turtle version of ontology.md. AWS Context uses it to extract entities from the documents. Classes and relations only, no teacher fact.
+<https://example.edu/ontology/learning> a owl:Ontology ;
+    rdfs:label "续费与教学本体"@zh ; owl:versionInfo "0.1.0" .
+
+sf:ExpertNote a owl:Class ; rdfs:label "专家说明"@zh ; rdfs:comment "老师或业务人员说明的一条事实，用来正确理解数据"@zh .
+sf:Metric a owl:Class ; rdfs:label "指标"@zh ; rdfs:comment "业务指标，例如续费率、正确率"@zh .
+sf:DataField a owl:Class ; rdfs:label "数据字段"@zh ; rdfs:comment "业务系统里的一个字段"@zh .
+sf:Campus a owl:Class ; rdfs:label "校区"@zh .
+sf:ClassType a owl:Class ; rdfs:label "班型"@zh .
+sf:DeliveryMode a owl:Class ; rdfs:label "授课形式"@zh .
+sf:Handout a owl:Class ; rdfs:label "讲义"@zh .
+sf:TextbookUnit a owl:Class ; rdfs:label "教材单元"@zh .
+
+sf:expertNoteId a owl:DatatypeProperty ; rdfs:domain sf:ExpertNote ; rdfs:range xsd:string .
+sf:metricId a owl:DatatypeProperty ; rdfs:domain sf:Metric ; rdfs:range xsd:string .
+sf:dataFieldId a owl:DatatypeProperty ; rdfs:domain sf:DataField ; rdfs:range xsd:string .
+sf:campusId a owl:DatatypeProperty ; rdfs:domain sf:Campus ; rdfs:range xsd:string .
+sf:classTypeId a owl:DatatypeProperty ; rdfs:domain sf:ClassType ; rdfs:range xsd:string .
+sf:deliveryModeId a owl:DatatypeProperty ; rdfs:domain sf:DeliveryMode ; rdfs:range xsd:string .
+sf:handoutId a owl:DatatypeProperty ; rdfs:domain sf:Handout ; rdfs:range xsd:string .
+sf:textbookUnitId a owl:DatatypeProperty ; rdfs:domain sf:TextbookUnit ; rdfs:range xsd:string .
+
+sf:explainsMetric a owl:ObjectProperty ; rdfs:label "说明指标"@zh ; rdfs:domain sf:ExpertNote ; rdfs:range sf:Metric .
+sf:explainsField a owl:ObjectProperty ; rdfs:label "说明字段"@zh ; rdfs:domain sf:ExpertNote ; rdfs:range sf:DataField .
+sf:appliesToCampus a owl:ObjectProperty ; rdfs:label "适用校区"@zh ; rdfs:domain sf:ExpertNote ; rdfs:range sf:Campus .
+sf:appliesToClassType a owl:ObjectProperty ; rdfs:label "适用班型"@zh ; rdfs:domain sf:ExpertNote ; rdfs:range sf:ClassType .
+sf:computedFrom a owl:ObjectProperty ; rdfs:label "由字段计算"@zh ; rdfs:domain sf:Metric ; rdfs:range sf:DataField .
+sf:usesHandout a owl:ObjectProperty ; rdfs:label "使用讲义"@zh ; rdfs:domain sf:ClassType ; rdfs:range sf:Handout .
+sf:covers a owl:ObjectProperty ; rdfs:label "讲解"@zh ; rdfs:domain sf:Handout ; rdfs:range sf:TextbookUnit .
